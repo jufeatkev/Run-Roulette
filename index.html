@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121212">
+  <title>Run Roulette – Défis course à pied à partager</title>
+  <style>
+    :root {
+      --bg-color: #121212;
+      --machine-bg: #1e1e24;
+      --accent: #ff5e00;
+      --accent-hover: #ff7b2e;
+      --text-light: #ffffff;
+      --reel-bg: #ffffff;
+      --reel-text: #1a1a1a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin: 0 0 10px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: #aaa;
+      margin: 0 0 30px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .slot-machine {
+      background: var(--machine-bg);
+      border: 4px solid #333;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, .6);
+      max-width: 760px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .reels-container {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .reel-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .reel-label {
+      font-size: .85rem;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .reel {
+      background: var(--reel-bg);
+      color: var(--reel-text);
+      width: 100%;
+      min-height: 120px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      box-shadow: inset 0 8px 15px rgba(0,0,0,.2), inset 0 -8px 15px rgba(0,0,0,.2);
+      border: 3px solid var(--accent);
+      transition: transform .1s;
+    }
+
+    .spinning {
+      animation: blurEffect .1s infinite;
+      color: #666;
+    }
+
+    @keyframes blurEffect {
+      0% { transform: translateY(-3px); }
+      50% { transform: translateY(3px); }
+      100% { transform: translateY(0); }
+    }
+
+    .spin-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 18px 30px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b34200;
+      transition: all .15s ease;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #b34200;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b34200;
+    }
+
+    .spin-btn:disabled {
+      background: #555;
+      box-shadow: 0 6px 0 #333;
+      cursor: not-allowed;
+    }
+
+    .result-summary {
+      margin-top: 25px;
+      padding: 15px;
+      background: rgba(255, 94, 0, .1);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      display: none;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .safety-note {
+      color: #aaa;
+      font-size: .82rem;
+      line-height: 1.5;
+      margin: 20px auto 0;
+      max-width: 650px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 16px; }
+      .slot-machine { padding: 20px 14px; }
+      .reels-container { grid-template-columns: 1fr; gap: 18px; }
+      .reel { min-height: 76px; font-size: 1rem; }
+      .spin-btn { max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🏃‍♂️ Run Roulette</h1>
+  <p class="subtitle">Actionne la machine pour découvrir ton prochain défi running à partager avec tes amis !</p>
+
+  <main class="slot-machine">
+    <div class="reels-container">
+      <div class="reel-wrapper">
+        <span class="reel-label">1. Format</span>
+        <div class="reel" id="reel1" aria-live="polite">Prêt ?</div>
+      </div>
+      <div class="reel-wrapper">
+        <span class="reel-label">2. Allure / Terrain</span>
+        <div class="reel" id="reel2" aria-live="polite">Prêt ?</div>
+      </div>
+      <div class="reel-wrapper">
+        <span class="reel-label">3. Défi bonus</span>
+        <div class="reel" id="reel3" aria-live="polite">Prêt ?</div>
+      </div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" type="button">Lancer le tirage</button>
+    <div class="result-summary" id="resultSummary" role="status" aria-live="polite"></div>
+    <div class="share-actions" id="shareActions" style="display:none; margin-top:16px; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button class="spin-btn" id="shareBtn" type="button" style="max-width:320px; background:#20a464; box-shadow:0 6px 0 #146c42;">Partager ma mission</button>
+      <button class="spin-btn" id="downloadBtn" type="button" style="max-width:320px; background:#333; box-shadow:0 6px 0 #222;">Télécharger la carte</button>
+    </div>
+    <p class="safety-note">
+      Les défis sont proposés pour s’amuser : adapte toujours la séance à ta forme,
+      à ton niveau et aux conditions. Tu peux relancer ou ignorer un défi qui ne
+      te convient pas. Priorité à la sécurité et au plaisir de courir !
+    </p>
+  </main>
+
+  <script>
+    const formats = [
+      "5 km",
+      "8 km",
+      "8 km",
+      "8 km",
+      "8 km",
+      "8 km",
+      "10 km",
+      "10 km",
+      "10 km",
+      "10 km",
+      "12 km",
+      "12 km",
+      "12 km",
+      "12 km",
+      "12 km",
+      "30 minutes",
+      "30 minutes",
+      "30 minutes",
+      "30 minutes",
+      "30 minutes",
+      "30 minutes",
+      "45 minutes",
+      "45 minutes",
+      "45 minutes",
+      "45 minutes",
+      "45 minutes",
+      "20 minutes",
+      "20 minutes",
+      "55 minutes",
+      "55 minutes",
+      "55 minutes",
+      "1 heure",
+      "1 heure",
+      "1 heure",
+      "1 heure",
+      "1 heure",
+      "1 heure",
+      "15 km",
+      "15 km",
+      "20 km",
+      "1 heure 30",
+      "1 heure 45",
+      "1 heure 15",
+      "1 heure 05",
+      "1 heure 05",
+      "1 heure 05",
+      "1 heure 15",
+      "2 heures",
+    ];
+
+    const terrainsAllures = [
+      "Endurance fondamentale (aisance respiratoire)",
+      "Endurance fondamentale (aisance respiratoire)",
+      "Endurance fondamentale (aisance respiratoire)",
+      "Allure semi-marathon",
+      "Parcours avec un maximum de côtes ou d'escaliers",
+      "En forêt ou sur sentiers",
+      "Routes et chemins",
+      "En ville (exploration de nouvelles rues)",
+      "Accélérations aux sensations, sans chercher la vitesse maximale",
+      "A bloc, aussi vite que tu peux",
+      "Parcours avec 6 x 400 m (récupération 1'30)",
+      "Parcours avec accélérations en pyramide (1'-2'-3'-2'-1')",
+      "Parcours avec 10 répétitions de 30''/30''",
+      "Parcours avec 10 répétitions de 30''/30''",
+      "Parcours avec 10 répétitions de 30''/30''",
+      "Parcours avec 3 x 5 minutes à allure soutenue",
+      "Parcours avec 3 x 5 minutes à allure soutenue",
+      "Parcours avec 5 x cotes ou escaliers",
+      "Parcours avec 10 x cotes ou escaliers",
+      "Parcours avec 2 x 12 minutes à allure 10km course"
+    ];
+
+    const defisBonus = [
+      "30 secondes en marche arrière tous les km",
+      "Negative Split (finis plus vite que le début)",
+      "À jeun le matin au saut du lit",
+      "Sans musique, ni podcast",
+      "10 pompes ou squats tous les 2 km",
+      "À la tombée de la nuit (avec frontale)",
+      "Avec une playlist exclusivement années 80",
+      "Aucun défi bonus : profite simplement de la sortie!",
+      "Aucun défi bonus : profiter simplement de la sortie!",
+      "Dis bonjour à 100 % des gens croisés",
+      "Lance un encouragement à chaque sportif aperçu",
+      "Envoie un vocal de 15 sec. aux autres joueurs en plein sprint",
+      "Commente sa course à voix haute pendant 30 secondes",
+      "Envoie un vocal de 20 secondes en commentant ta course comme un consultant sportif",
+      "Choisis gauche ou droite au hasard à chaque carrefour",
+      "Fais des montées de genoux sur place à chaque feu rouge",
+      "Dessine une forme reconnaissable sur sa trace GPS",
+      "Cours avec des chaussettes dépareillées",
+      "Porte un accessoire qui n'a rien à voir avec le run",
+      "Fais 15 mètres en pas chassés quand tu croises un autre runner",
+      "Saute à pieds joints les bandes blanches du passage piéton",
+      "Sprinte les 200 derniers mètres comme aux Jeux Olympiques",
+      "Fais 20 secondes de talons-fesses à chaque kilomètre",
+      "Cours en mode ninja sans faire aucun bruit de pas pendant 2 min",
+      "Fais 45 secondes de squats à mi-parcours",
+      "Garde un grand sourire figé sur tout le dernier kilomètre",
+      "Partage une photo du truc le plus insolite du parcours",
+      "Partage un selfie déjanté au milieu du parcours",
+      "Célébre chaque nouveau km comme une victoire au Marathon de NYC",
+      "Cours 1 minute avec les mains dans le dos",
+      "Offre très sérieusement un objet trouvé sur le parcours à un membre de sa famille",
+      "Prends le départ de la sortie comme un 100m des JO",
+      "Fais 10 secondes de moonwalk à chaque feu rouge",
+      "Fais 10 secondes de danse freestyle à chaque feu rouge",
+      "Nettoie ton parcours en ramassant un déchet à chaque km",
+      "Prends en photo 3 éléments insolites sur ton parcours et partage-les",
+      "Sprinte et tente de dépasser un bus, un tram ou un vélo",
+      "Cours au ralenti exagéré en levant les bras sur les 200 derniers mètres",
+    ];
+
+    // Tirage spécial récupération : ces 3 valeurs sont un ensemble indissociable.
+    // Elles ne figurent dans aucune liste de tirage normale.
+    const missionRecuperation = [
+      "30 minutes chill",
+      "Bien calé dans le canapé",
+      "Mate une série sous le plaid"
+    ];
+
+    function obtenirElementAleatoire(tableau) {
+      return tableau[Math.floor(Math.random() * tableau.length)];
+    }
+
+    const bouton = document.getElementById("spinBtn");
+    const summary = document.getElementById("resultSummary");
+    const shareActions = document.getElementById("shareActions");
+    const shareBtn = document.getElementById("shareBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    let missionImageBlob = null;
+    let missionImageFile = null;
+
+    // Carte de mission carrée en PNG haute définition, sans bibliothèque externe.
+    function creerCarteMission(resultats) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+      const orange = "#ff5e00";
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#17171d"); bg.addColorStop(1, "#29232a");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = "rgba(255,94,0,.07)";
+      for (let x = -120; x < 1200; x += 100) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 420, 1080); ctx.lineTo(x + 470, 1080); ctx.lineTo(x + 50, 0); ctx.fill();
+      }
+      ctx.strokeStyle = orange; ctx.lineWidth = 12; ctx.strokeRect(40, 40, 1000, 1000);
+      ctx.fillStyle = orange; ctx.fillRect(40, 40, 1000, 14);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "bold 68px Arial, sans-serif"; ctx.fillStyle = orange;
+      ctx.fillText("RUN ROULETTE", 540, 145);
+      ctx.font = "bold 30px Arial, sans-serif"; ctx.fillStyle = "#ffffff";
+      ctx.fillText("TA MISSION RUNNING", 540, 215);
+      ctx.fillStyle = orange; ctx.fillRect(390, 255, 300, 6);
+      const labels = ["FORMAT", "ALLURE / TERRAIN", "DÉFI BONUS"];
+      const cardY = [300, 495, 690];
+      resultats.forEach((value, i) => {
+        const y = cardY[i];
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(100, y, 880, 150, 22); ctx.fill();
+        ctx.fillStyle = orange; ctx.beginPath(); ctx.roundRect(100, y, 14, 150, 8); ctx.fill();
+        ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.font = "bold 26px Arial, sans-serif"; ctx.fillStyle = "#777777"; ctx.fillText(labels[i], 145, y + 22);
+        ctx.font = "bold 34px Arial, sans-serif"; ctx.fillStyle = "#181818";
+        drawWrappedText(ctx, value, 145, y + 62, 790, 42, 2);
+      });
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 26px Arial, sans-serif"; ctx.fillStyle = "#ffffff";
+      const date = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+      ctx.fillText(date.toUpperCase(), 540, 930);
+      ctx.font = "24px Arial, sans-serif"; ctx.fillStyle = "#aaaaaa"; ctx.fillText("COURIR • S'AMUSER • PARTAGER", 540, 980);
+      return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(/\s+/); let line = "", lines = [];
+      words.forEach(word => { const candidate = line ? line + " " + word : word;
+        if (ctx.measureText(candidate).width > maxWidth && line) { lines.push(line); line = word; } else line = candidate;
+      });
+      if (line) lines.push(line);
+      if (lines.length > maxLines) { lines = lines.slice(0, maxLines); let last = lines[maxLines - 1];
+        while (ctx.measureText(last + "…").width > maxWidth && last.length) last = last.slice(0, -1); lines[maxLines - 1] = last + "…";
+      }
+      lines.forEach((lineText, index) => ctx.fillText(lineText, x, y + index * lineHeight));
+    }
+
+    async function preparerCarte(resultats) {
+      missionImageBlob = await creerCarteMission(resultats);
+      if (!missionImageBlob) throw new Error("Échec de création de la carte PNG.");
+      missionImageFile = new File([missionImageBlob], "run-roulette-mission.png", { type: "image/png" });
+      shareActions.style.display = "flex";
+    }
+    function telechargerCarte() {
+      if (!missionImageBlob) return;
+      const url = URL.createObjectURL(missionImageBlob); const a = document.createElement("a");
+      a.href = url; a.download = "run-roulette-mission.png"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    async function partagerCarte() {
+      if (!missionImageBlob || !missionImageFile) return;
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [missionImageFile] })) {
+        try { await navigator.share({ title: "Ma mission Run Roulette", text: "Voici mon défi Run Roulette !", files: [missionImageFile] }); }
+        catch (error) { if (error.name !== "AbortError") telechargerCarte(); }
+      } else telechargerCarte();
+    }
+    shareBtn.addEventListener("click", partagerCarte);
+    downloadBtn.addEventListener("click", telechargerCarte);
+    bouton.addEventListener("click", function () {
+      // 7 % de chance par tirage (et non à l'ouverture de la page).
+      const recuperation = Math.random() < 0.07;
+      const reels = [
+        { el: document.getElementById("reel1"), data: formats, delay: 1000 },
+        { el: document.getElementById("reel2"), data: terrainsAllures, delay: 1800 },
+        { el: document.getElementById("reel3"), data: defisBonus, delay: 2600 }
+      ];
+
+      bouton.disabled = true;
+      bouton.textContent = "Tirage en cours...";
+      summary.style.display = "none";
+
+      const resultatsFinaux = [];
+
+      reels.forEach((reel, index) => {
+        reel.el.classList.add("spinning");
+
+        const interval = setInterval(() => {
+          reel.el.textContent = obtenirElementAleatoire(reel.data);
+        }, 80);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          reel.el.classList.remove("spinning");
+
+          const choixFinal = recuperation
+            ? missionRecuperation[index]
+            : obtenirElementAleatoire(reel.data);
+          reel.el.textContent = choixFinal;
+          resultatsFinaux[index] = choixFinal;
+
+          if (index === reels.length - 1) {
+            bouton.disabled = false;
+            bouton.textContent = "Relancer";
+            afficherResume(resultatsFinaux);
+            preparerCarte(resultatsFinaux).catch(error => { console.error(error); shareActions.style.display = "none"; });
+          }
+        }, reel.delay);
+      });
+    });
+    function afficherResume(resultats) {
+      summary.replaceChildren();
+
+      const titre = document.createElement("strong");
+      titre.textContent = "Votre mission : ";
+      summary.appendChild(titre);
+
+      summary.append(
+        "Courir ",
+        document.createTextNode(resultats[0]),
+        " sur le thème "
+      );
+
+      const allure = document.createElement("strong");
+      allure.textContent = resultats[1];
+      summary.append(allure, " avec la contrainte : ");
+
+      const defi = document.createElement("strong");
+      defi.textContent = resultats[2];
+      summary.appendChild(defi);
+
+      const estJourRecuperation = resultats.every((resultat, index) => resultat === missionRecuperation[index]);
+      const encouragements = [
+        "🔥 Tu as ton défi : maintenant, place à l'action !",
+        "💪 Peu importe le rythme, l'important c'est de te lancer !",
+        "🏃‍♂️ Fais-toi plaisir, profite de chaque foulée et relève le défi !",
+        "⚡ Défi accepté ? Allez, tu vas assurer !",
+        "😄 Le plus dur, c'est de démarrer. À toi de jouer !",
+        "🎉 Amuse-toi, donne le meilleur de toi-même et savoure !",
+        "🚀 Enfile tes baskets : cette mission est la tienne !",
+        "🧡 Pas besoin d'être parfait : cours, souris et profite !"
+      ];
+      const encouragement = document.createElement("p");
+      encouragement.style.margin = "14px 0 0";
+      encouragement.style.fontWeight = "bold";
+      encouragement.style.color = "#ff7b2e";
+      encouragement.textContent = estJourRecuperation
+        ? "🧘‍♂️ Aujourd'hui c'est repos, profite de ce temps calme, tu n'auras pas toujours cette chance au tirage !"
+        : obtenirElementAleatoire(encouragements);
+      summary.appendChild(encouragement);
+
+      summary.style.display = "block";
+    }
+  </script>
+</body>
+</html>
