@@ -1,2 +1,2 @@
 # Run-Roulette
-🎰 Prêts à pimenter vos sorties running ? Découvrez Run Roulette, le bandit manchot qui génère des séances aléatoires et des défis complètement fous. Lancez les rouleaux, relevez la mission tirée au sort et partagez votre résultat dans le groupe ! 🔥🏃‍♀️
+🎰 Prêts à pimenter tes sorties running ? Découvre Run Roulette, le bandit manchot qui génère des séances aléatoires et des défis complètement fous. Lance les rouleaux, relève la mission tirée au sort et partage ton résultat dans ton groupe de runners ! 🔥🏃‍♀️
